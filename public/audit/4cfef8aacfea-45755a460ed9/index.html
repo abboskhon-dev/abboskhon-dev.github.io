@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src data:; media-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Source audit review tool</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <strong>Source audit</strong>
+  <span id="top-reviewer"></span>
+  <nav>
+    <button type="button" id="nav-home">Packages</button>
+    <button type="button" id="nav-codebook" aria-controls="codebook" accesskey="c">Codebook</button>
+    <button type="button" id="nav-guide">Guide</button>
+    <button type="button" id="nav-details">My details</button>
+  </nav>
+  <span id="kit-id" class="muted"></span>
+</header>
+
+<main id="view-start" class="page" hidden>
+  <h1>Before you start</h1>
+  <p>Nothing you type leaves this browser, except in the CSV file you download at the end. Your answers are saved
+    in this browser as you go, so you can close the tab and come back later in the same browser.</p>
+  <p class="notice">Reading source code is best done on a computer. The page works on a phone, but files and
+    evidence are much easier to handle on a larger screen.</p>
+  <p>Please read the <button type="button" class="link" data-open="guide">reviewer guide</button> first. It
+    explains every term used here.</p>
+  <form id="start-form" autocomplete="off">
+    <label>Your name or initials (optional for volunteers, used for credit) <input name="name"></label>
+    <fieldset><legend>Role</legend>
+      <label><input type="radio" name="role" value="primary" required> Primary reviewer (all five packages)</label>
+      <label><input type="radio" name="role" value="volunteer"> Volunteer (one package)</label>
+    </fieldset>
+    <fieldset id="assigned-box" hidden><legend>Your package</legend>
+      <p id="draw-text"></p>
+    </fieldset>
+    <fieldset><legend>Programming experience</legend>
+      <label>Years of programming <input name="years" inputmode="numeric" size="4"></label>
+      <label>Languages you use <input name="languages" size="40"></label>
+      <label>React Native experience
+        <select name="rn"><option value="">choose</option><option>none</option><option>a little</option>
+          <option>some (built an app or a library)</option><option>a lot (professional)</option></select></label>
+      <label>Android (Kotlin or Java) experience
+        <select name="android"><option value="">choose</option><option>none</option><option>a little</option>
+          <option>some</option><option>a lot (professional)</option></select></label>
+      <label>C++ experience
+        <select name="cpp"><option value="">choose</option><option>none</option><option>a little</option>
+          <option>some</option><option>a lot (professional)</option></select></label>
+      <label>Anything else about your experience (free text)
+        <textarea name="experience" rows="3"></textarea></label>
+    </fieldset>
+    <fieldset><legend>Have you seen any of this study's results, its AI codes or its census, for any package?</legend>
+      <label><input type="radio" name="seen" value="no" required> No</label>
+      <label><input type="radio" name="seen" value="yes"> Yes (that is fine; you will be reported as a non-blinded
+        reviewer)</label>
+    </fieldset>
+    <button type="submit">Save and continue</button>
+  </form>
+</main>
+
+<main id="view-home" class="page" hidden>
+  <h1>Your packages</h1>
+  <p>Work through your packages in order. Each package opens with two short questions on the right; then its
+    files appear on the left and the source in the middle.</p>
+  <p id="draw-home"></p>
+  <ol id="home-list" class="home-list"></ol>
+  <section id="export-box">
+    <h2>Export</h2>
+    <p>When you have finished, click the button below. Save the file it offers. The page then shows the file's
+      SHA-256, a 64-character fingerprint of the file. Copy it and send only the SHA-256 to the first author. Send
+      the CSV file itself when the first author asks, as the guide says.</p>
+    <button type="button" id="export-btn">Export my CSV</button>
+    <div id="export-warning" class="notice" hidden></div>
+    <div id="export-result" hidden>
+      <p><a id="export-link" href="#">Download</a></p>
+      <p>SHA-256: <code id="export-hash" class="hash"></code> <span id="export-hash-how" class="muted"></span></p>
+      <p><button type="button" id="copy-hash">Copy the SHA-256</button> <span id="copy-status" class="muted"
+        aria-live="polite"></span></p>
+    </div>
+  </section>
+</main>
+
+<main id="view-package" hidden>
+  <div id="pkg-head">
+    <h1 id="pkg-title"></h1>
+    <span id="pkg-timer" class="muted" aria-live="off"></span>
+  </div>
+  <div id="cap-notice" class="notice" role="status" hidden>
+    You have reached the 30-minute cap for this package. Please record what you have now, choosing
+    Unresolved wherever you are unsure, and move on.
+  </div>
+  <div id="pkg-body">
+    <div id="gate-note" class="notice">Answer the two questions under "Before you read this
+      package" (on the right, or below on a phone). The files and the source appear once both are answered.</div>
+    <aside id="left">
+      <div role="tablist" class="tabs">
+        <button type="button" role="tab" data-tab="files" aria-selected="true">Files</button>
+        <button type="button" role="tab" data-tab="docs">Docs</button>
+        <button type="button" role="tab" data-tab="api">API</button>
+        <button type="button" role="tab" data-tab="search">Search</button>
+      </div>
+      <div id="tab-files" class="tabpane"></div>
+      <div id="tab-docs" class="tabpane" hidden></div>
+      <div id="tab-api" class="tabpane" hidden></div>
+      <div id="tab-search" class="tabpane" hidden>
+        <form id="search-form">
+          <input id="search-q" type="search" placeholder="Literal text" aria-label="Search text">
+          <button type="submit">Search</button>
+          <div class="search-opts">
+            <label><input type="checkbox" id="search-case"> Match case</label>
+            <label>In <select id="search-kind"><option value="text">file contents</option>
+              <option value="path">file paths</option></select></label>
+            <label>Scope <select id="search-scope"><option value="package">this package only</option>
+              <option value="all">package and frameworks</option>
+              <option value="file">open file only</option></select></label>
+          </div>
+        </form>
+        <div id="search-status" class="muted" aria-live="polite"></div>
+        <ol id="search-results" class="results"></ol>
+      </div>
+    </aside>
+    <section id="center">
+      <div id="viewer-head">
+        <span id="viewer-path" class="muted">Choose a file on the left.</span>
+        <span id="viewer-tools" hidden>
+          <label>Go to line <input id="goto-line" size="6" inputmode="numeric"></label>
+          <button type="button" id="view-source" hidden>View with line numbers</button>
+        </span>
+      </div>
+      <div id="viewer" tabindex="0" aria-label="Source viewer">
+        <div id="viewer-spacer"><div id="viewer-rows"></div></div>
+      </div>
+      <div id="doc-view" class="markdown" tabindex="0" hidden></div>
+      <div id="selection-bar">
+        <span id="selection-info" class="muted">Select lines: click a line number, shift-click another, or
+          select text with the mouse.</span>
+        <button type="button" id="add-evidence">Add as evidence</button>
+      </div>
+    </section>
+    <aside id="right">
+      <form id="answer-form" autocomplete="off">
+        <h2>Before you read this package</h2>
+        <fieldset><legend>How well did you know this package before today?</legend>
+          <label><input type="radio" name="familiarity" value="none"> Not at all</label>
+          <label><input type="radio" name="familiarity" value="heard"> Heard of it</label>
+          <label><input type="radio" name="familiarity" value="used"> Used it</label>
+          <label><input type="radio" name="familiarity" value="read_source"> Read its source</label>
+          <label><input type="radio" name="familiarity" value="contributed"> Contributed to it</label>
+        </fieldset>
+        <fieldset><legend>Have you seen how anyone classified this package?</legend>
+          <p class="hint">For example its AI codes, its census or phone results, or discussions of it in this
+            study.</p>
+          <label><input type="radio" name="exposed" value="no"> No</label>
+          <label><input type="radio" name="exposed" value="yes"> Yes (fine; you are non-blinded for this
+            package)</label>
+        </fieldset>
+        <fieldset id="answers-box" class="bare">
+        <h2>Your answers</h2>
+        <p class="reminder">Unresolved is always acceptable and better than a guess.</p>
+        <fieldset><legend>Eligible?</legend>
+          <label><input type="radio" name="eligible" value="yes"> Yes</label>
+          <label><input type="radio" name="eligible" value="no"> No</label>
+        </fieldset>
+        <p class="hint">Decided by the codebook's <button type="button" class="link"
+          data-codebook="Screening checklist">screening checklist</button>. If No, leave the next two empty and
+          add the lines that show why as evidence.</p>
+        <fieldset><legend>Memory reported?</legend>
+          <label><input type="radio" name="reported" value="yes"> Yes</label>
+          <label><input type="radio" name="reported" value="no"> No</label>
+          <label><input type="radio" name="reported" value="unresolved"> Unresolved</label>
+        </fieldset>
+        <p class="hint">Decided by the codebook's <button type="button" class="link"
+          data-codebook="Engine premises">engine premises</button> and the <code>accounting</code> row of its
+          <button type="button" class="link" data-codebook="Path codes">path codes</button>.</p>
+        <fieldset><legend>Any unreported paths?</legend>
+          <label><input type="radio" name="any_unreported" value="yes"> Yes</label>
+          <label><input type="radio" name="any_unreported" value="no"> No</label>
+          <label><input type="radio" name="any_unreported" value="unresolved"> Unresolved</label>
+        </fieldset>
+        <p class="hint">Decided by the codebook's <button type="button" class="link"
+          data-codebook="Package reporting">package reporting</button> (<code>any_unreported</code>).</p>
+        <button type="button" id="clear-answers" class="small">Clear the three answers</button>
+        <h2>Evidence</h2>
+        <ul id="evidence-list" class="evidence"></ul>
+        <label for="notes"><h2>Notes</h2></label>
+        <textarea id="notes" name="notes" rows="8"></textarea>
+        </fieldset>
+      </form>
+      <p><button type="button" id="next-package">Back to the package list</button></p>
+    </aside>
+  </div>
+</main>
+
+<div id="overlay" hidden>
+  <div id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-title">
+    <div id="panel-head">
+      <h2 id="panel-title"></h2>
+      <span id="panel-jumps"></span>
+      <label class="muted"><input type="checkbox" id="panel-plain"> Plain text</label>
+      <button type="button" id="panel-close" aria-label="Close">Close</button>
+    </div>
+    <div id="panel-body" class="markdown" tabindex="0"></div>
+  </div>
+</div>
+
+<div id="loading" class="muted" hidden>Loading…</div>
+
+<script src="audit.js"></script>
+<script src="app.js"></script>
+<script src="data/id.js"></script>
+<script src="data/meta.js"></script>
+<div id="not-loaded" class="page">
+  <h1>The review data did not load</h1>
+  <p>This usually means <b>index.html</b> was opened from inside the ZIP file without extracting the ZIP first.
+    Close this tab and extract the whole ZIP file:</p>
+  <ul>
+    <li><b>Windows:</b> right-click the ZIP file, choose <b>Extract All…</b>, then <b>Extract</b>. Open the new
+      folder <b>hhb-audit-kit</b> and double-click <b>index.html</b>.</li>
+    <li><b>macOS:</b> double-click the ZIP file. Open the new folder <b>hhb-audit-kit</b> and double-click
+      <b>index.html</b>.</li>
+  </ul>
+  <p>If you did extract it, make sure the <b>data</b> folder is next to index.html, and tell the first author.
+    If you opened the web link, reload the page; if this message stays, tell the first author.</p>
+</div>
+</body>
+</html>
