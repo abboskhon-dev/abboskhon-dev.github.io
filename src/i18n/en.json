@@ -1,0 +1,261 @@
+{
+  "ui": {
+    "now": "now",
+    "nav": {
+      "work": "Work",
+      "other": "Other projects",
+      "writing": "Writing",
+      "contact": "Contact"
+    },
+    "headline": [
+      "Software Engineer · Lead Mobile Developer at ",
+      ""
+    ],
+    "bio": [
+      "I build product across web and mobile, and when something is slow I follow it down into native C++.",
+      "At Neutune I started MixAudio's iOS and Android app from an empty repository and wrote 93% of it, and I built much of its web studio: recording, undo/redo and the virtualized track grid. On a Galaxy S21 I cut the app's stem-screen memory from 1.7 GB to 0.55 GB.",
+      "Six of my C++ pull requests are merged into Software Mansion's react-native-audio-api, including a convolver redesign that made reverb about 9× cheaper. I also write open-source tools for diagnosing React Native and Android performance: react-native-thread-inspector and adrive.",
+      "Previously I was the founding engineer at WWBW. I studied Computer Science at UNIST."
+    ],
+    "email": "Email",
+    "resume": "Résumé (PDF)",
+    "location": "Seoul, South Korea · F-2-7 resident visa, no sponsorship needed",
+    "sections": {
+      "work": "Selected work",
+      "other": "Other projects",
+      "writing": "Writing",
+      "background": "Education and research",
+      "skills": "Skills"
+    },
+    "readOnLinkedIn": "Read on LinkedIn",
+    "researchNote": "Full research note",
+    "contact": "The quickest way to reach me is email: ",
+    "theme": {
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    },
+    "switchLang": "Читать на русском",
+    "sectionsLabel": "Sections",
+    "builtWith": "Built with: ",
+    "openShot": "Open screenshot: ",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "showMore": "Show {n} more",
+    "showLess": "Show less",
+    "details": "Details",
+    "hideDetails": "Hide details"
+  },
+  "projects": {
+    "mixaudio": {
+      "tagline": "Play songs and remake them by chatting with an AI that rearranges the stems",
+      "role": "Lead Mobile Developer",
+      "company": "Neutune",
+      "summary": "MixAudio lets people play songs and remixes and remake them by asking an AI agent to rearrange the individual instrument tracks, on the web and on phones. I started the iOS and Android app from an empty repo, wrote 93% of its code and shipped it through 0.9.2; on the web I built the recording workflow, undo/redo, the queue and the studio's virtualized track grid.",
+      "parts": [
+        {
+          "label": "iOS & Android",
+          "highlights": [
+            "Cut memory on the stem screen from 1.7 GB to 0.55 GB on a Galaxy S21 by keeping decoded stems in memory-mapped files instead of RAM, and fixed a leak of about 80 MB per visit, now about 6 MB.",
+            "Made playback cheaper: shared clip buffers instead of a copy per stem, fast paths for settled parameters, and output moved off an underrunning low-latency stream. Between 0.9.1 and 0.9.2 the audio callback fell from 27–29% to 16% of one core on a 15-stem mix with effects (Galaxy S21, release build).",
+            "Patched the react-native-audio-api engine in C++: a two-stage convolver for reverb, a feedback-delay node, separate output buffers for nodes with several consumers, and a shared worklet runtime that fixed a crash.",
+            "Ported the web reverb, delay and Signalsmith time-stretch to native nodes, with parity checks against Chrome: reverb and delay at zero lag and a residual of -60 dB or lower, time-stretch spectra within -50 dB.",
+            "Made the feed and players smoother: streamed playback instead of decoding whole files, covers drawn off the JS thread with Skia, and a progress bar that no longer redraws the screen every frame.",
+            "Built the test suite (91 test files, about 630 cases) and signed over-the-air updates without EAS."
+          ]
+        },
+        {
+          "label": "Web",
+          "highlights": [
+            "Roughly halved time to first sound: playback starts once the first second of every stem has loaded. On simulated Fast 4G a 13-stem song went from 3.65 s to 1.78 s.",
+            "Built the recording workflow: punch-in and punch-out recording, take lists and take merging, plus undo/redo across the studio and stem import.",
+            "Removed the freeze on every mute and solo: loudness is now measured in cancellable time slices, cached by what's rendered and reused on undo.",
+            "Virtualized the studio's track grid in both directions, with one shared context menu and tooltip per grid and full keyboard navigation that snaps to clip and section edges.",
+            "Built the queue and up-next panel, the workspace bottom player, the global chat panel, generative cover art and subscription gating.",
+            "Added Storybook coverage for the core components and Cypress end-to-end tests for the critical flows."
+          ]
+        }
+      ]
+    },
+    "neusynth": {
+      "tagline": "AI sample-generation plugin for music software (VST3 / AU)",
+      "role": "Audio Plugin Engineer",
+      "company": "Neutune",
+      "summary": "A plugin that generates audio samples with AI inside music software such as Cubase and Logic. I've worked on it since v0.1.",
+      "highlights": [
+        "Built musical key detection in C++ from scratch, with a benchmark tool that scores it the way the MIREX research evaluations do.",
+        "Recovered generations interrupted by a dropped connection, and added audio trimming and context range selection.",
+        "Built the plugin's first redesign: design tokens and a set of UI primitives.",
+        "Added saving, searching, favoriting and reloading of generated audio.",
+        "Built the Nuxt landing site and localized the plugin and the site into English and Korean, replacing hard-coded strings with error codes across the C++/JS bridge.",
+        "Split a 3,659-line JUCE editor into 8 per-concern files, and fixed Cubase host integration."
+      ]
+    },
+    "tenant": {
+      "tagline": "Web apps for managing a music catalog and working with artists",
+      "role": "Frontend Engineer",
+      "company": "Neutune",
+      "summary": "A set of internal and partner web apps for running a music catalog.",
+      "highlights": [
+        "Rebuilt the Tagger's section editor, where people mark song sections directly on the audio waveform: a custom canvas waveform renderer and its own audio engine in place of wavesurfer.",
+        "Built reporting and usage analytics pages for the admin app."
+      ]
+    },
+    "thounds": {
+      "tagline": "Mobile music-creation app",
+      "role": "Lead Developer",
+      "company": "Blooming Grace × Neutune",
+      "summary": "A music-creation app built jointly by Neutune and Blooming Grace. I designed it from scratch and led its development.",
+      "highlights": [
+        "Designed the app architecture, state management and UI system.",
+        "Built an audio engine that plays multiple stems in sync, each with its own controls.",
+        "Implemented waveform display and punch-in recording at any position on the timeline.",
+        "Shipped the core workflows and audio features to production."
+      ]
+    },
+    "react-native-audio-api": {
+      "tagline": "Software Mansion's audio engine for React Native",
+      "role": "Merged contributor",
+      "company": "Software Mansion",
+      "summary": "Six pull requests merged into the native C++ core of Software Mansion's React Native audio engine: two performance changes and four fixes.",
+      "highlights": [
+        "Redesigned the convolver's tail as a second partitioned-convolution stage, cutting incremental reverb cost about 9× (922M to 105M cycles per second) on a Galaxy S21, with output equal within float rounding (PR #1469).",
+        "Added fast paths for settled AudioParam values and gain processing: 75% fewer CPU cycles and 81% fewer instructions with 100 parallel gain nodes on a Galaxy S21, bit-identical in unit tests (PR #1495).",
+        "Fixed Android output-stream sharing (#1445), looping in AudioBufferSourceNode (#1449), start() duration timing (#1444) and true-stereo convolution gain (#1455). Two shipped in release 1.0.2."
+      ]
+    },
+    "thread-inspector": {
+      "tagline": "A local flight recorder for React Native freezes",
+      "role": "Author",
+      "company": "Open source, MIT license",
+      "summary": "When the JS or main thread stalls in a release build, it saves an incident: what was running, how sure it is, and a trace you can open in Perfetto. Nothing leaves the device.",
+      "highlights": [
+        "Lock-free C++ recorder shared by iOS and Android: one fixed-size ring per thread, 64-byte events, 31–41 ns per ring write on a Galaxy S21, not counting the clock read.",
+        "Cut idle overhead on a Galaxy S21 from 1.7% to 0.6% of one core, meeting my 1% goal, by having the watchdog probe idle threads less often.",
+        "A watchdog probes the JS and main queues every 100 ms, backing off to 500 ms for idle threads, and snapshots the last 5 seconds of history the moment a stall starts.",
+        "Each finding states its evidence (direct containment, explicit flow, or temporal overlap only) and reports unattributed time instead of guessing.",
+        "Opt-in adapters for Fabric commits, TurboModule calls, React Navigation, Android frame timings and Hermes stack sampling with source-map symbolication; JS stacks can be saved with every incident.",
+        "Per-thread CPU-time accounting and, on Android, context-switch counts, plus a CLI that pulls incidents from Android devices, iOS simulators and iPhones, merges them and compares sampling sessions.",
+        "Core tested under AddressSanitizer, UBSan and ThreadSanitizer in CI. Overhead measured on a real device with paired runs and bootstrap confidence intervals."
+      ]
+    },
+    "adrive": {
+      "tagline": "CLI and MCP server for driving and diagnosing Android apps over adb",
+      "role": "Author",
+      "company": "Open source, MIT license",
+      "summary": "A small CLI and MCP server that reads and drives installed Android apps, including release builds with looping animations or live audio meters, where UiAutomator-based tools stall waiting for idle.",
+      "highlights": [
+        "Reads the accessibility tree without ever waiting for idle: on an animating screen on a Galaxy S21 it answers in 0.10–0.15 s after the first call, where uiautomator dump fails and a warm Maestro session takes 0.75 s.",
+        "adrive mcp serves every command as an MCP tool over stdio for Claude Code, Cursor and other clients; screenshots come back as images.",
+        "Installs no APK on the device: a small dex runs from /data/local/tmp with shell privileges.",
+        "Diagnoses release builds: CPU per thread, memory and frame jank, audio underruns and buffer sizes, crashes and per-process logs.",
+        "adrive run measures a scenario step by step (frames, jank, CPU per thread, memory) and can record a Perfetto trace.",
+        "Plain text for people, --json for scripts and AI agents; no npm dependencies. CI runs it on emulators for API 26 to 37."
+      ]
+    },
+    "lazymobile": {
+      "tagline": "MCP server for agent-driven mobile QA",
+      "role": "Design collaborator",
+      "company": "Open source",
+      "summary": "Proposed the first MCP tool surface for the project and worked through the design with its maintainer.",
+      "highlights": [
+        "Device control, app lifecycle, bounded logs, screenshots and the safety boundaries around them."
+      ]
+    },
+    "orderai": {
+      "tagline": "AI order automation over KakaoTalk",
+      "role": "Founding Engineer",
+      "company": "WWBW",
+      "summary": "A B2B platform that uses AI to take and manage orders through KakaoTalk. I helped take it from first concept to a working commercial product.",
+      "highlights": [
+        "Helped build a multi-agent AI ordering system that reads both text and images.",
+        "Shipped the cross-platform B2B app for iOS and Android with Flutter and JavaScript.",
+        "Added image optimization and PDF/Excel export.",
+        "WWBW went on to raise KRW 800 million through ReVentures and the TIPS program."
+      ]
+    }
+  },
+  "article": {
+    "title": "What a React Native freeze recorder can prove",
+    "subtitle": "A case study in building a local flight recorder for React Native, and in being honest about where its evidence runs out.",
+    "points": [
+      "Detecting a stall is easy; that \"easy\" part still hid two bugs.",
+      "Attribution needs explicit relations, not just time overlap.",
+      "React Native internals limit what can be observed.",
+      "The idle overhead comes from watchdog probing, not recording."
+    ]
+  },
+  "research": [
+    {
+      "org": "N2SL Laboratory, UNIST",
+      "role": "Research Assistant",
+      "detail": "Researched Android system optimization under Prof. Youngbin Im and built an eBPF-based analysis tool."
+    },
+    {
+      "org": "UNIST",
+      "role": "Software Engineering Intern",
+      "detail": "Built an automated system that grades student assignments and detects plagiarism."
+    }
+  ],
+  "education": {
+    "school": "Ulsan National Institute of Science and Technology (UNIST)",
+    "degree": "B.S. in Computer Science",
+    "notes": [
+      "UNIST Global Dream Scholarship (2020)",
+      "Coupang HackSeoul hackathon (2024)"
+    ]
+  },
+  "skills": [
+    {
+      "area": "Systems & Audio",
+      "items": [
+        "C++20",
+        "Real-time audio DSP",
+        "JUCE",
+        "Android simpleperf",
+        "Perfetto"
+      ]
+    },
+    {
+      "area": "Mobile",
+      "items": [
+        "React Native",
+        "Expo",
+        "iOS & Android",
+        "JSI",
+        "Fabric",
+        "Hermes",
+        "Flutter"
+      ]
+    },
+    {
+      "area": "Tooling",
+      "items": [
+        "Kotlin",
+        "Objective-C++",
+        "adb",
+        "Native profiling",
+        "CI/CD",
+        "Automated testing"
+      ]
+    },
+    {
+      "area": "Web",
+      "items": [
+        "TypeScript",
+        "Vue",
+        "Nuxt",
+        "React",
+        "Web Audio",
+        "Skia",
+        "Canvas"
+      ]
+    },
+    {
+      "area": "AI",
+      "items": [
+        "LLM integration",
+        "Multi-agent workflows"
+      ]
+    }
+  ]
+}
